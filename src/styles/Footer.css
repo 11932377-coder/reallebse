@@ -1,0 +1,39 @@
+.site-footer {
+  width: 100%;
+  padding: 18px 15px;
+  background-color: #faf7f7;
+  border-top: 1px solid #eeeeee;
+}
+
+.footer-links {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 30px;
+}
+
+.footer-links a {
+  color: #333333;
+  text-decoration: none;
+  font-size: 10px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.footer-links a:hover {
+  color: #d88fa3;
+}
+
+@media screen and (max-width: 480px) {
+  .site-footer {
+    padding: 15px 10px;
+  }
+
+  .footer-links {
+    gap: 20px;
+  }
+
+  .footer-links a {
+    font-size: 9px;
+  }
+}

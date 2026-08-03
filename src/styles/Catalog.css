@@ -1,0 +1,48 @@
+.catalog-page {
+  width: 100%;
+  max-width: 1500px;
+  min-height: 500px;
+  margin: 0 auto;
+  padding: 25px;
+}
+
+.catalog-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 35px 20px;
+}
+
+.catalog-message {
+  padding: 50px 20px;
+  text-align: center;
+  font-size: 14px;
+}
+
+/* Tablet */
+
+@media screen and (max-width: 1000px) {
+  .catalog-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+/* Mobile */
+
+@media screen and (max-width: 700px) {
+  .catalog-page {
+    padding: 15px;
+  }
+
+  .catalog-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 25px 12px;
+  }
+}
+
+/* Very small screens */
+
+@media screen and (max-width: 340px) {
+  .catalog-grid {
+    grid-template-columns: 1fr;
+  }
+}
