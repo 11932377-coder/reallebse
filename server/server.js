@@ -1,3 +1,5 @@
+require("dotenv").config();
+
 const express = require("express");
 const cors = require("cors");
 const bcrypt = require("bcryptjs");
@@ -9,12 +11,13 @@ const db = require("./config/db");
 // Create the Express application
 const app = express();
 
-// Node.js backend port
-const PORT = 5000;
+// Use Railway's assigned port when hosted, or port 5000 locally
+const PORT = process.env.PORT || 5000;
 
-// Secret key used to create and verify login tokens
-// We will move this to an .env file before deployment
-const JWT_SECRET = "reallebse-secret-key";
+// Use a private Railway environment variable when hosted
+// The fallback keeps local development working
+const JWT_SECRET =
+  process.env.JWT_SECRET || "reallebse-secret-key";
 
 /* ======================================================
    MIDDLEWARE
