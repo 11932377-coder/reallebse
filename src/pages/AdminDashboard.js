@@ -63,6 +63,20 @@ function AdminDashboard() {
     navigate("/admin/login");
   }
 
+  function openProducts() {
+    navigate("/admin/products");
+  }
+
+  function openOrders() {
+    navigate("/admin/orders");
+  }
+
+  function openCustomers() {
+    alert(
+      "Customers management will be added later."
+    );
+  }
+
   if (loading) {
     return (
       <main className="admin-dashboard-page">
@@ -113,6 +127,7 @@ function AdminDashboard() {
         <section className="admin-stats-grid">
           <article className="admin-stat-card">
             <span>Customers</span>
+
             <strong>
               {stats.total_customers}
             </strong>
@@ -120,6 +135,7 @@ function AdminDashboard() {
 
           <article className="admin-stat-card">
             <span>Total Products</span>
+
             <strong>
               {stats.total_products}
             </strong>
@@ -127,6 +143,7 @@ function AdminDashboard() {
 
           <article className="admin-stat-card">
             <span>Available Products</span>
+
             <strong>
               {stats.available_products}
             </strong>
@@ -134,6 +151,7 @@ function AdminDashboard() {
 
           <article className="admin-stat-card">
             <span>Sold Products</span>
+
             <strong>
               {stats.sold_products}
             </strong>
@@ -141,6 +159,7 @@ function AdminDashboard() {
 
           <article className="admin-stat-card">
             <span>Total Orders</span>
+
             <strong>
               {stats.total_orders}
             </strong>
@@ -148,6 +167,7 @@ function AdminDashboard() {
 
           <article className="admin-stat-card admin-new-orders">
             <span>New Orders</span>
+
             <strong>
               {stats.new_orders}
             </strong>
@@ -159,15 +179,24 @@ function AdminDashboard() {
         <h2>Store Management</h2>
 
         <div className="admin-management-buttons">
-          <button type="button">
+          <button
+            type="button"
+            onClick={openProducts}
+          >
             Manage Products
           </button>
 
-          <button type="button">
+          <button
+            type="button"
+            onClick={openOrders}
+          >
             View Orders
           </button>
 
-          <button type="button">
+          <button
+            type="button"
+            onClick={openCustomers}
+          >
             View Customers
           </button>
         </div>

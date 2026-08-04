@@ -1543,6 +1543,146 @@ app.delete(
   }
 );
 
+
+/* ======================================================
+   ADMIN ORDER MANAGEMENT
+====================================================== */
+
+/* Get all orders and their saved order items */
+app.get(
+  "/api/admin/orders",
+  authenticateToken,
+  requireAdmin,
+  async (req, res) => {
+    try {
+      const [orders] = await db.query(`
+        SELECT
+          order_id,
+          order_number,
+          user_id,
+          customer_name,
+          customer_email,
+          phone_number,
+          delivery_address,
+          subtotal,
+          shipping_cost,
+          total_amount,
+          order_status,
+          sales_final_accepted,
+          created_at
+        FROM orders
+        ORDER BY created_at DESC
+      `);
+
+      const [items] = await db.query(`
+        SELECT
+          order_item_id,
+          order_id,
+          product_id,
+          product_name,
+          product_price,
+          product_image,
+          condition_text
+        FROM order_items
+        ORDER BY order_item_id
+      `);
+
+      const ordersWithItems = orders.map((order) => ({
+        ...order,
+        items: items.filter(
+          (item) => item.order_id === order.order_id
+        ),
+      }));
+
+      res.json({
+        success: true,
+        orders: ordersWithItems,
+      });
+    } catch (error) {
+      console.error(
+        "Admin order loading error:",
+        error
+      );
+
+      res.status(500).json({
+        success: false,
+        message: "Could not load orders",
+      });
+    }
+  }
+);
+
+/* Update an order's progress status */
+app.put(
+  "/api/admin/orders/:id/status",
+  authenticateToken,
+  requireAdmin,
+  async (req, res) => {
+    try {
+      const orderId = Number(req.params.id);
+      const { order_status } = req.body;
+
+      if (
+        !Number.isInteger(orderId) ||
+        orderId <= 0
+      ) {
+        return res.status(400).json({
+          success: false,
+          message: "Invalid order ID",
+        });
+      }
+
+      const allowedStatuses = [
+        "new",
+        "confirmed",
+        "shipped",
+        "completed",
+      ];
+
+      if (
+        typeof order_status !== "string" ||
+        !allowedStatuses.includes(order_status)
+      ) {
+        return res.status(400).json({
+          success: false,
+          message: "Please select a valid order status",
+        });
+      }
+
+      const [result] = await db.execute(
+        `
+          UPDATE orders
+          SET order_status = ?
+          WHERE order_id = ?
+        `,
+        [order_status, orderId]
+      );
+
+      if (result.affectedRows === 0) {
+        return res.status(404).json({
+          success: false,
+          message: "Order not found",
+        });
+      }
+
+      res.json({
+        success: true,
+        message: "Order status updated successfully",
+      });
+    } catch (error) {
+      console.error(
+        "Admin order status error:",
+        error
+      );
+
+      res.status(500).json({
+        success: false,
+        message: "Could not update the order status",
+      });
+    }
+  }
+);
+
 /* ======================================================
    UNKNOWN ROUTE
 ====================================================== */
