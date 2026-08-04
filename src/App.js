@@ -25,6 +25,7 @@ import Checkout from "./pages/Checkout";
 import OrderConfirmation from "./pages/OrderConfirmation";
 import AdminLogin from "./pages/AdminLogin";
 import AdminDashboard from "./pages/AdminDashboard";
+import AdminProducts from "./pages/AdminProducts";
 
 function AppContent() {
   const location = useLocation();
@@ -102,6 +103,16 @@ function AppContent() {
               </AdminRoute>
             }
           />
+
+          <Route
+            path="/admin/products"
+            element={
+              <AdminRoute>
+                <AdminProducts />
+              </AdminRoute>
+            }
+          />
+
         </Routes>
       </main>
 

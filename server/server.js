@@ -120,6 +120,69 @@ function requireAdmin(req, res, next) {
   next();
 }
 
+
+/* Validate and clean product information submitted by an admin */
+function validateAdminProductInput(body) {
+  const {
+    name,
+    price,
+    condition_text,
+    details,
+    main_image,
+    status = "available",
+    additional_images = [],
+  } = body;
+
+  if (
+    typeof name !== "string" ||
+    typeof condition_text !== "string" ||
+    typeof details !== "string" ||
+    typeof main_image !== "string" ||
+    typeof status !== "string"
+  ) {
+    return { error: "Please provide valid product information" };
+  }
+
+  const cleanName = name.trim();
+  const cleanCondition = condition_text.trim();
+  const cleanDetails = details.trim();
+  const cleanMainImage = main_image.trim();
+  const numericPrice = Number(price);
+
+  if (!cleanName || !cleanCondition || !cleanDetails || !cleanMainImage) {
+    return { error: "Please complete all product fields" };
+  }
+
+  if (!Number.isFinite(numericPrice) || numericPrice <= 0) {
+    return { error: "Please enter a valid product price" };
+  }
+
+  if (!["available", "sold_out"].includes(status)) {
+    return { error: "Please select a valid product status" };
+  }
+
+  if (
+    !Array.isArray(additional_images) ||
+    additional_images.some((image) => typeof image !== "string")
+  ) {
+    return { error: "Additional images must be a list of image paths" };
+  }
+
+  return {
+    product: {
+      name: cleanName,
+      price: numericPrice,
+      condition_text: cleanCondition,
+      details: cleanDetails,
+      main_image: cleanMainImage,
+      status,
+      additional_images: additional_images
+        .map((image) => image.trim())
+        .filter(Boolean),
+    },
+  };
+}
+
 /* ======================================================
    TEST ROUTES
 ====================================================== */
@@ -1193,6 +1256,289 @@ app.get(
         message:
           "Could not load admin dashboard information",
       });
+    }
+  }
+);
+
+
+/* ======================================================
+   ADMIN PRODUCT MANAGEMENT
+====================================================== */
+
+/* Get every product for the admin products page */
+app.get(
+  "/api/admin/products",
+  authenticateToken,
+  requireAdmin,
+  async (req, res) => {
+    try {
+      const [products] = await db.query(`
+        SELECT
+          product_id,
+          name,
+          price,
+          condition_text,
+          details,
+          main_image,
+          status,
+          created_at
+        FROM products
+        ORDER BY created_at DESC
+      `);
+
+      const [images] = await db.query(`
+        SELECT image_id, product_id, image_url
+        FROM product_images
+        ORDER BY image_id
+      `);
+
+      const productsWithImages = products.map((product) => ({
+        ...product,
+        additional_images: images
+          .filter((image) => image.product_id === product.product_id)
+          .map((image) => image.image_url),
+      }));
+
+      res.json({ success: true, products: productsWithImages });
+    } catch (error) {
+      console.error("Admin product loading error:", error);
+      res.status(500).json({
+        success: false,
+        message: "Could not load products",
+      });
+    }
+  }
+);
+
+/* Add a new product */
+app.post(
+  "/api/admin/products",
+  authenticateToken,
+  requireAdmin,
+  async (req, res) => {
+    let connection;
+
+    try {
+      const validation = validateAdminProductInput(req.body);
+
+      if (validation.error) {
+        return res.status(400).json({
+          success: false,
+          message: validation.error,
+        });
+      }
+
+      const product = validation.product;
+      connection = await db.getConnection();
+      await connection.beginTransaction();
+
+      const [result] = await connection.execute(
+        `
+          INSERT INTO products (
+            name,
+            price,
+            condition_text,
+            details,
+            main_image,
+            status
+          )
+          VALUES (?, ?, ?, ?, ?, ?)
+        `,
+        [
+          product.name,
+          product.price,
+          product.condition_text,
+          product.details,
+          product.main_image,
+          product.status,
+        ]
+      );
+
+      for (const imageUrl of product.additional_images) {
+        await connection.execute(
+          `
+            INSERT INTO product_images (product_id, image_url)
+            VALUES (?, ?)
+          `,
+          [result.insertId, imageUrl]
+        );
+      }
+
+      await connection.commit();
+
+      res.status(201).json({
+        success: true,
+        message: "Product added successfully",
+        product_id: result.insertId,
+      });
+    } catch (error) {
+      if (connection) await connection.rollback();
+      console.error("Admin add product error:", error);
+      res.status(500).json({
+        success: false,
+        message: "Could not add the product",
+      });
+    } finally {
+      if (connection) connection.release();
+    }
+  }
+);
+
+/* Edit an existing product */
+app.put(
+  "/api/admin/products/:id",
+  authenticateToken,
+  requireAdmin,
+  async (req, res) => {
+    let connection;
+
+    try {
+      const productId = Number(req.params.id);
+
+      if (!Number.isInteger(productId) || productId <= 0) {
+        return res.status(400).json({
+          success: false,
+          message: "Invalid product ID",
+        });
+      }
+
+      const validation = validateAdminProductInput(req.body);
+
+      if (validation.error) {
+        return res.status(400).json({
+          success: false,
+          message: validation.error,
+        });
+      }
+
+      const product = validation.product;
+      connection = await db.getConnection();
+      await connection.beginTransaction();
+
+      const [updateResult] = await connection.execute(
+        `
+          UPDATE products
+          SET
+            name = ?,
+            price = ?,
+            condition_text = ?,
+            details = ?,
+            main_image = ?,
+            status = ?
+          WHERE product_id = ?
+        `,
+        [
+          product.name,
+          product.price,
+          product.condition_text,
+          product.details,
+          product.main_image,
+          product.status,
+          productId,
+        ]
+      );
+
+      if (updateResult.affectedRows === 0) {
+        await connection.rollback();
+        return res.status(404).json({
+          success: false,
+          message: "Product not found",
+        });
+      }
+
+      await connection.execute(
+        `DELETE FROM product_images WHERE product_id = ?`,
+        [productId]
+      );
+
+      for (const imageUrl of product.additional_images) {
+        await connection.execute(
+          `
+            INSERT INTO product_images (product_id, image_url)
+            VALUES (?, ?)
+          `,
+          [productId, imageUrl]
+        );
+      }
+
+      await connection.commit();
+
+      res.json({
+        success: true,
+        message: "Product updated successfully",
+      });
+    } catch (error) {
+      if (connection) await connection.rollback();
+      console.error("Admin update product error:", error);
+      res.status(500).json({
+        success: false,
+        message: "Could not update the product",
+      });
+    } finally {
+      if (connection) connection.release();
+    }
+  }
+);
+
+/* Delete a product */
+app.delete(
+  "/api/admin/products/:id",
+  authenticateToken,
+  requireAdmin,
+  async (req, res) => {
+    let connection;
+
+    try {
+      const productId = Number(req.params.id);
+
+      if (!Number.isInteger(productId) || productId <= 0) {
+        return res.status(400).json({
+          success: false,
+          message: "Invalid product ID",
+        });
+      }
+
+      connection = await db.getConnection();
+      await connection.beginTransaction();
+
+      await connection.execute(
+        `UPDATE order_items SET product_id = NULL WHERE product_id = ?`,
+        [productId]
+      );
+
+      await connection.execute(
+        `DELETE FROM product_images WHERE product_id = ?`,
+        [productId]
+      );
+
+      const [deleteResult] = await connection.execute(
+        `DELETE FROM products WHERE product_id = ?`,
+        [productId]
+      );
+
+      if (deleteResult.affectedRows === 0) {
+        await connection.rollback();
+        return res.status(404).json({
+          success: false,
+          message: "Product not found",
+        });
+      }
+
+      await connection.commit();
+
+      res.json({
+        success: true,
+        message: "Product deleted successfully",
+      });
+    } catch (error) {
+      if (connection) await connection.rollback();
+      console.error("Admin delete product error:", error);
+      res.status(500).json({
+        success: false,
+        message: "Could not delete the product",
+      });
+    } finally {
+      if (connection) connection.release();
     }
   }
 );
