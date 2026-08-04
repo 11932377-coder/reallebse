@@ -71,6 +71,59 @@ reallebse/
 ├── package.json
 └── README.md
 ```
+## Setup Instructions
+
+1. Clone the repository:
+
+```bash
+git clone https://github.com/11932377-coder/reallebse.git
+```
+
+2. Open the project folder:
+
+```bash
+cd reallebse
+```
+
+3. Install the frontend dependencies:
+
+```bash
+npm install
+```
+
+4. Install the backend dependencies:
+
+```bash
+cd server
+npm install
+```
+
+5. Start MySQL from XAMPP.
+
+6. Import the database file into phpMyAdmin.
+
+7. Start the backend:
+
+```bash
+npm run dev
+```
+
+8. Open another terminal and start the frontend:
+
+```bash
+cd C:\finalproject\reallebse
+npm start
+```
+
+9. Open the website in the browser:
+
+```text
+http://localhost:3000
+```
+Admin login:
+
+```text
+http://localhost:3000/admin/login
 
 ## UI Screenshots
 
