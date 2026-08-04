@@ -1,4 +1,3 @@
-// Import the packages needed by the backend
 const express = require("express");
 const cors = require("cors");
 const bcrypt = require("bcryptjs");
@@ -155,6 +154,7 @@ app.get("/api/products", async (req, res) => {
         condition_text,
         details,
         main_image,
+        status,
         created_at
       FROM products
       ORDER BY created_at DESC
@@ -198,6 +198,7 @@ app.get("/api/products/:id", async (req, res) => {
           condition_text,
           details,
           main_image,
+          status,
           created_at
         FROM products
         WHERE product_id = ?
@@ -735,6 +736,380 @@ app.put(
     }
   }
 );
+/* ======================================================
+   CREATE ORDER
+====================================================== */
+
+/*
+  Create an order for either:
+  - a guest customer
+  - a logged-in customer
+*/
+app.post("/api/orders", async (req, res) => {
+  let connection;
+
+  try {
+    const {
+      customer_name,
+      customer_email,
+      phone_number,
+      delivery_address,
+      sales_final_accepted,
+      product_ids,
+    } = req.body;
+
+    /* -----------------------------------------------
+       VALIDATE CUSTOMER INFORMATION
+    ------------------------------------------------ */
+
+    if (
+      typeof customer_name !== "string" ||
+      typeof customer_email !== "string" ||
+      typeof phone_number !== "string" ||
+      typeof delivery_address !== "string"
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "Please provide valid delivery information",
+      });
+    }
+
+    const cleanName = customer_name.trim();
+    const cleanEmail = customer_email.trim().toLowerCase();
+    const cleanPhoneNumber = phone_number.trim();
+    const cleanAddress = delivery_address.trim();
+
+    if (
+      !cleanName ||
+      !cleanEmail ||
+      !cleanPhoneNumber ||
+      !cleanAddress
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "Please complete all delivery information",
+      });
+    }
+
+    if (cleanName.length < 2 || cleanName.length > 100) {
+      return res.status(400).json({
+        success: false,
+        message: "Please enter a valid full name",
+      });
+    }
+
+    if (!isValidEmail(cleanEmail)) {
+      return res.status(400).json({
+        success: false,
+        message: "Please enter a valid email address",
+      });
+    }
+
+    if (!isValidPhoneNumber(cleanPhoneNumber)) {
+      return res.status(400).json({
+        success: false,
+        message: "Please enter a valid phone number",
+      });
+    }
+
+    if (cleanAddress.length > 500) {
+      return res.status(400).json({
+        success: false,
+        message:
+          "Delivery address cannot contain more than 500 characters",
+      });
+    }
+
+    // Customer must accept the final-sale policy
+    if (sales_final_accepted !== true) {
+      return res.status(400).json({
+        success: false,
+        message:
+          "You must accept the final-sale policy before checkout",
+      });
+    }
+
+    /* -----------------------------------------------
+       VALIDATE PRODUCT IDs
+    ------------------------------------------------ */
+
+    if (!Array.isArray(product_ids) || product_ids.length === 0) {
+      return res.status(400).json({
+        success: false,
+        message: "Your shopping bag is empty",
+      });
+    }
+
+    // Convert IDs to numbers and remove duplicates
+    const uniqueProductIds = [
+      ...new Set(product_ids.map((id) => Number(id))),
+    ];
+
+    const invalidProductId = uniqueProductIds.some(
+      (id) => !Number.isInteger(id) || id <= 0
+    );
+
+    if (invalidProductId) {
+      return res.status(400).json({
+        success: false,
+        message: "One or more products are invalid",
+      });
+    }
+
+    /* -----------------------------------------------
+       OPTIONAL LOGGED-IN USER
+    ------------------------------------------------ */
+
+    let userId = null;
+
+    const authorizationHeader = req.headers.authorization;
+
+    if (
+      authorizationHeader &&
+      authorizationHeader.startsWith("Bearer ")
+    ) {
+      const token = authorizationHeader.split(" ")[1];
+
+      try {
+        const decodedUser = jwt.verify(token, JWT_SECRET);
+        userId = decodedUser.user_id;
+      } catch (error) {
+        return res.status(401).json({
+          success: false,
+          message:
+            "Your login has expired. Please log in again or continue as a guest.",
+        });
+      }
+    }
+
+    /* -----------------------------------------------
+       START DATABASE TRANSACTION
+    ------------------------------------------------ */
+
+    connection = await db.getConnection();
+
+    await connection.beginTransaction();
+
+    const placeholders = uniqueProductIds
+      .map(() => "?")
+      .join(", ");
+
+    /*
+      Lock the selected products until checkout finishes.
+      This prevents two customers from purchasing the
+      same one-of-a-kind product at the same time.
+    */
+    const [products] = await connection.execute(
+      `
+        SELECT
+          product_id,
+          name,
+          price,
+          condition_text,
+          main_image,
+          status
+        FROM products
+        WHERE product_id IN (${placeholders})
+        FOR UPDATE
+      `,
+      uniqueProductIds
+    );
+
+    // Make sure every cart product still exists
+    if (products.length !== uniqueProductIds.length) {
+      await connection.rollback();
+
+      return res.status(404).json({
+        success: false,
+        message:
+          "One or more products could not be found. Please refresh your shopping bag.",
+      });
+    }
+
+    // Check whether any item has already sold
+    const unavailableProducts = products.filter(
+      (product) => product.status !== "available"
+    );
+
+    if (unavailableProducts.length > 0) {
+      await connection.rollback();
+
+      return res.status(409).json({
+        success: false,
+        message:
+          "One or more items are no longer available. Please remove them from your shopping bag.",
+        unavailable_product_ids: unavailableProducts.map(
+          (product) => product.product_id
+        ),
+      });
+    }
+
+    /*
+      Calculate the subtotal using prices from MySQL.
+      Never trust prices sent from the browser.
+    */
+    const subtotal = products.reduce(
+      (total, product) =>
+        total + Number(product.price),
+      0
+    );
+
+    const shippingCost = 0;
+    const totalAmount = subtotal + shippingCost;
+
+    /* -----------------------------------------------
+       CREATE THE ORDER
+    ------------------------------------------------ */
+
+    const [orderResult] = await connection.execute(
+      `
+        INSERT INTO orders (
+          order_number,
+          user_id,
+          customer_name,
+          customer_email,
+          phone_number,
+          delivery_address,
+          subtotal,
+          shipping_cost,
+          total_amount,
+          order_status,
+          sales_final_accepted
+        )
+        VALUES (
+          NULL,
+          ?,
+          ?,
+          ?,
+          ?,
+          ?,
+          ?,
+          ?,
+          ?,
+          'new',
+          TRUE
+        )
+      `,
+      [
+        userId,
+        cleanName,
+        cleanEmail,
+        cleanPhoneNumber,
+        cleanAddress,
+        subtotal,
+        shippingCost,
+        totalAmount,
+      ]
+    );
+
+    const orderId = orderResult.insertId;
+
+    // Create an order number such as RL-000001
+    const orderNumber = `RL-${String(orderId).padStart(
+      6,
+      "0"
+    )}`;
+
+    await connection.execute(
+      `
+        UPDATE orders
+        SET order_number = ?
+        WHERE order_id = ?
+      `,
+      [orderNumber, orderId]
+    );
+
+    /* -----------------------------------------------
+       SAVE ORDER ITEMS
+    ------------------------------------------------ */
+
+    for (const product of products) {
+      await connection.execute(
+        `
+          INSERT INTO order_items (
+            order_id,
+            product_id,
+            product_name,
+            product_price,
+            product_image,
+            condition_text
+          )
+          VALUES (?, ?, ?, ?, ?, ?)
+        `,
+        [
+          orderId,
+          product.product_id,
+          product.name,
+          product.price,
+          product.main_image,
+          product.condition_text,
+        ]
+      );
+    }
+
+    /* -----------------------------------------------
+       MARK PRODUCTS AS SOLD OUT
+    ------------------------------------------------ */
+
+    const [soldOutResult] = await connection.execute(
+      `
+        UPDATE products
+        SET status = 'sold_out'
+        WHERE product_id IN (${placeholders})
+          AND status = 'available'
+      `,
+      uniqueProductIds
+    );
+
+    if (soldOutResult.affectedRows !== products.length) {
+      throw new Error(
+        "Could not mark every product as sold out"
+      );
+    }
+
+    // Save every database operation together
+    await connection.commit();
+
+    res.status(201).json({
+      success: true,
+      message: "Order created successfully",
+
+      order: {
+        order_id: orderId,
+        order_number: orderNumber,
+        customer_name: cleanName,
+        customer_email: cleanEmail,
+        subtotal,
+        shipping_cost: shippingCost,
+        total_amount: totalAmount,
+        order_status: "new",
+
+        items: products.map((product) => ({
+          product_id: product.product_id,
+          product_name: product.name,
+          product_price: Number(product.price),
+          product_image: product.main_image,
+        })),
+      },
+    });
+  } catch (error) {
+    if (connection) {
+      await connection.rollback();
+    }
+
+    console.error("Order creation error:", error);
+
+    res.status(500).json({
+      success: false,
+      message:
+        "Could not complete your order. Please try again.",
+    });
+  } finally {
+    if (connection) {
+      connection.release();
+    }
+  }
+});
 
 /* ======================================================
    UNKNOWN ROUTE

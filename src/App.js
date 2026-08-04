@@ -1,4 +1,5 @@
 import "./App.css";
+
 import {
   BrowserRouter,
   Routes,
@@ -6,9 +7,10 @@ import {
 } from "react-router-dom";
 
 import { CartProvider } from "./context/CartContext";
-import CartDrawer from "./components/CartDrawer";
+
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
+import CartDrawer from "./components/CartDrawer";
 
 import Home from "./pages/Home";
 import Catalog from "./pages/Catalog";
@@ -17,6 +19,8 @@ import Faq from "./pages/Faq";
 import Returnpolicy from "./pages/Returnpolicy";
 import ProductDetails from "./pages/ProductDetails";
 import Profile from "./pages/Profile";
+import Checkout from "./pages/Checkout";
+import OrderConfirmation from "./pages/OrderConfirmation";
 
 function App() {
   return (
@@ -24,13 +28,30 @@ function App() {
       <CartProvider>
         <div className="App">
           <Navbar />
-<CartDrawer />
+
+          <CartDrawer />
+
           <main className="page-content">
             <Routes>
-              <Route path="/" element={<Home />} />
-              <Route path="/catalog" element={<Catalog />} />
-              <Route path="/about" element={<About />} />
-              <Route path="/faq" element={<Faq />} />
+              <Route
+                path="/"
+                element={<Home />}
+              />
+
+              <Route
+                path="/catalog"
+                element={<Catalog />}
+              />
+
+              <Route
+                path="/about"
+                element={<About />}
+              />
+
+              <Route
+                path="/faq"
+                element={<Faq />}
+              />
 
               <Route
                 path="/return-policy"
@@ -42,7 +63,20 @@ function App() {
                 element={<ProductDetails />}
               />
 
-              <Route path="/profile" element={<Profile />} />
+              <Route
+                path="/profile"
+                element={<Profile />}
+              />
+
+              <Route
+                path="/checkout"
+                element={<Checkout />}
+              />
+
+              <Route
+                path="/order-confirmation"
+                element={<OrderConfirmation />}
+              />
             </Routes>
           </main>
 
