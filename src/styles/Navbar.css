@@ -26,9 +26,16 @@
   align-items: center;
 }
 
+/* Profile icon and cart icon */
+
 .navbar-side-right {
+  display: flex;
+  align-items: center;
   justify-content: flex-end;
+  gap: 7px;
 }
+
+/* Logo */
 
 .navbar-logo {
   display: flex;
@@ -43,6 +50,8 @@
   object-fit: contain;
 }
 
+/* Mobile menu button */
+
 .menu-button {
   display: none;
   padding: 4px;
@@ -52,6 +61,56 @@
   font-size: 20px;
   cursor: pointer;
 }
+
+/* Cart button */
+
+.navbar-cart-button {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px;
+  border: none;
+  background-color: transparent;
+  color: #111111;
+  cursor: pointer;
+}
+
+.navbar-cart-button:hover {
+  color: #d88fa3;
+}
+
+.navbar-cart-icon {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Number above the cart icon */
+
+.navbar-cart-count {
+  position: absolute;
+  top: -2px;
+  right: -3px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 3px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 20px;
+  background-color: #111111;
+  color: #ffffff;
+  font-size: 10px;
+  line-height: 1;
+  box-sizing: border-box;
+}
+
+/* Navigation links */
 
 .navbar-links {
   min-height: 42px;
@@ -141,6 +200,15 @@
   .navbar-links a::after {
     display: none;
   }
+
+  .navbar-side-right {
+    gap: 3px;
+  }
+
+  .navbar-cart-icon {
+    width: 22px;
+    height: 22px;
+  }
 }
 
 /* Small phones */
@@ -153,5 +221,9 @@
 
   .navbar-main {
     padding: 4px 14px;
+  }
+
+  .navbar-cart-button {
+    padding: 4px;
   }
 }
