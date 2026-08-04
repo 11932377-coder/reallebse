@@ -24,7 +24,7 @@ function AdminDashboard() {
 
       try {
         const response = await fetch(
-          "http://localhost:5000/api/admin/stats",
+          "https://generous-warmth-production-0ce9.up.railway.app/api/admin/stats",
           {
             headers: {
               Authorization: `Bearer ${token}`,

@@ -61,7 +61,7 @@ function SignupForm({ onSuccess, onSwitch }) {
 
     try {
       const response = await fetch(
-        "http://localhost:5000/api/signup",
+        "https://generous-warmth-production-0ce9.up.railway.app/api/signup",
         {
           method: "POST",
           headers: {

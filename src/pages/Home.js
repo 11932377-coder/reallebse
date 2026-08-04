@@ -34,7 +34,7 @@ function Home() {
     async function loadNewArrivals() {
       try {
         const response = await fetch(
-          "http://localhost:5000/api/products"
+          "https://generous-warmth-production-0ce9.up.railway.app/api/products"
         );
 
         const data = await response.json();

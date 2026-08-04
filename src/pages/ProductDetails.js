@@ -38,7 +38,7 @@ function ProductDetails() {
         setCartMessage("");
 
         const response = await fetch(
-          `http://localhost:5000/api/products/${id}`
+          `https://generous-warmth-production-0ce9.up.railway.app/api/products/${id}`
         );
 
         const data = await response.json();

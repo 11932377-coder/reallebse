@@ -35,7 +35,7 @@ function AdminLogin() {
 
     try {
       const response = await fetch(
-        "http://localhost:5000/api/login",
+        "https://generous-warmth-production-0ce9.up.railway.app/api/login",
         {
           method: "POST",
 

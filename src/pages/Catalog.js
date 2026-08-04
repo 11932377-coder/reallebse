@@ -30,7 +30,7 @@ function Catalog() {
 
   // Load every product from the backend.
   useEffect(() => {
-    fetch("http://localhost:5000/api/products")
+    fetch("https://generous-warmth-production-0ce9.up.railway.app/api/products")
       .then((response) => {
         if (!response.ok) {
           throw new Error(

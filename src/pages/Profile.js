@@ -35,7 +35,7 @@ function Profile() {
 
       try {
         const response = await fetch(
-          "http://localhost:5000/api/profile",
+          "https://generous-warmth-production-0ce9.up.railway.app/api/profile",
           {
             method: "GET",
             headers: {
@@ -105,7 +105,7 @@ function Profile() {
 
     try {
       const response = await fetch(
-        "http://localhost:5000/api/profile",
+        "https://generous-warmth-production-0ce9.up.railway.app/api/profile",
         {
           method: "PUT",
           headers: {

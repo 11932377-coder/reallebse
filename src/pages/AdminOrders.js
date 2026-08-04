@@ -37,7 +37,7 @@ function AdminOrders() {
       setLoading(true);
 
       const response = await fetch(
-        "http://localhost:5000/api/admin/orders",
+        "https://generous-warmth-production-0ce9.up.railway.app/api/admin/orders",
         {
           headers: {
             Authorization: `Bearer ${token}`,
@@ -104,7 +104,7 @@ function AdminOrders() {
 
     try {
       const response = await fetch(
-        `http://localhost:5000/api/admin/orders/${orderId}/status`,
+        `https://generous-warmth-production-0ce9.up.railway.app/api/admin/orders/${orderId}/status`,
         {
           method: "PUT",
 

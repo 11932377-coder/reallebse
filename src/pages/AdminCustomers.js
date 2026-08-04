@@ -42,7 +42,7 @@ function AdminCustomers() {
 
       try {
         const response = await fetch(
-          "http://localhost:5000/api/admin/customers",
+          "https://generous-warmth-production-0ce9.up.railway.app/api/admin/customers",
           {
             headers: {
               Authorization: `Bearer ${token}`,

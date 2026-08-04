@@ -72,7 +72,7 @@ function Checkout() {
       if (token) {
         try {
           const response = await fetch(
-            "http://localhost:5000/api/profile",
+            "https://generous-warmth-production-0ce9.up.railway.app/api/profile",
             {
               headers: {
                 Authorization: `Bearer ${token}`,
@@ -185,7 +185,7 @@ function Checkout() {
       }
 
       const response = await fetch(
-        "http://localhost:5000/api/orders",
+        "https://generous-warmth-production-0ce9.up.railway.app/api/orders",
         {
           method: "POST",
           headers,

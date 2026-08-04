@@ -70,7 +70,7 @@ function AdminProducts() {
       setLoading(true);
 
       const response = await fetch(
-        "http://localhost:5000/api/admin/products",
+        "https://generous-warmth-production-0ce9.up.railway.app/api/admin/products",
         {
           headers: {
             Authorization: `Bearer ${token}`,
@@ -205,8 +205,8 @@ function AdminProducts() {
       editingProductId !== null;
 
     const url = isEditing
-      ? `http://localhost:5000/api/admin/products/${editingProductId}`
-      : "http://localhost:5000/api/admin/products";
+      ? `https://generous-warmth-production-0ce9.up.railway.app/api/admin/products/${editingProductId}`
+      : "https://generous-warmth-production-0ce9.up.railway.app/api/admin/products";
 
     try {
       const response = await fetch(url, {
@@ -269,7 +269,7 @@ function AdminProducts() {
 
     try {
       const response = await fetch(
-        `http://localhost:5000/api/admin/products/${product.product_id}`,
+        `https://generous-warmth-production-0ce9.up.railway.app/api/admin/products/${product.product_id}`,
         {
           method: "DELETE",
 
