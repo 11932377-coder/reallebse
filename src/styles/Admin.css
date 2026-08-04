@@ -1,0 +1,247 @@
+.admin-login-page,
+.admin-dashboard-page {
+  min-height: 100vh;
+  background-color: #f7f7f7;
+  color: #222222;
+  box-sizing: border-box;
+}
+
+.admin-label {
+  margin: 0 0 10px;
+  color: #b77488;
+  font-size: 11px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+/* Admin login */
+
+.admin-login-page {
+  padding: 70px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.admin-login-card {
+  width: 100%;
+  max-width: 440px;
+  padding: 45px;
+  background-color: #ffffff;
+  box-sizing: border-box;
+}
+
+.admin-login-card h1 {
+  margin: 0 0 12px;
+  font-size: 31px;
+  font-weight: 400;
+}
+
+.admin-login-description {
+  margin: 0 0 30px;
+  color: #777777;
+  font-size: 13px;
+}
+
+.admin-login-card label {
+  display: block;
+  margin-bottom: 7px;
+  font-size: 13px;
+}
+
+.admin-login-card input {
+  width: 100%;
+  margin-bottom: 20px;
+  padding: 13px;
+  border: 1px solid #dddddd;
+  font-family: inherit;
+  font-size: 14px;
+  box-sizing: border-box;
+  outline: none;
+}
+
+.admin-login-card input:focus {
+  border-color: #b77488;
+}
+
+.admin-login-card button {
+  width: 100%;
+  padding: 14px;
+  border: 1px solid #111111;
+  background-color: #111111;
+  color: #ffffff;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.admin-login-card button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.admin-back-link {
+  display: block;
+  margin-top: 22px;
+  color: #777777;
+  font-size: 12px;
+  text-align: center;
+  text-decoration: none;
+}
+
+/* Dashboard */
+
+.admin-dashboard-page {
+  padding: 45px 5% 80px;
+}
+
+.admin-header {
+  margin-bottom: 40px;
+  padding-bottom: 25px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 30px;
+  border-bottom: 1px solid #dddddd;
+}
+
+.admin-header h1 {
+  margin: 0;
+  font-size: 34px;
+  font-weight: 400;
+}
+
+.admin-header-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.admin-header-actions button {
+  padding: 11px 18px;
+  font-family: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.admin-store-button {
+  border: 1px solid #cccccc;
+  background-color: #ffffff;
+  color: #222222;
+}
+
+.admin-logout-button {
+  border: 1px solid #111111;
+  background-color: #111111;
+  color: #ffffff;
+}
+
+.admin-stats-grid {
+  display: grid;
+  grid-template-columns:
+    repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.admin-stat-card {
+  min-height: 150px;
+  padding: 28px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background-color: #ffffff;
+  box-sizing: border-box;
+}
+
+.admin-stat-card span {
+  color: #777777;
+  font-size: 12px;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+.admin-stat-card strong {
+  color: #222222;
+  font-size: 34px;
+  font-weight: 400;
+}
+
+.admin-new-orders {
+  background-color: #f9eef1;
+}
+
+.admin-management-section {
+  margin-top: 40px;
+  padding: 35px;
+  background-color: #ffffff;
+}
+
+.admin-management-section h2 {
+  margin: 0 0 22px;
+  font-size: 22px;
+  font-weight: 400;
+}
+
+.admin-management-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.admin-management-buttons button {
+  padding: 13px 20px;
+  border: 1px solid #cccccc;
+  background-color: #ffffff;
+  color: #222222;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.admin-management-buttons button:hover {
+  border-color: #d88fa3;
+  color: #d88fa3;
+}
+
+.admin-error {
+  margin: 0 0 20px;
+  color: #a12828;
+  font-size: 13px;
+}
+
+.admin-loading {
+  padding: 70px 20px;
+  color: #777777;
+  text-align: center;
+}
+
+@media screen and (max-width: 800px) {
+  .admin-stats-grid {
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media screen and (max-width: 550px) {
+  .admin-login-card {
+    padding: 32px 22px;
+  }
+
+  .admin-dashboard-page {
+    padding: 30px 18px 55px;
+  }
+
+  .admin-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .admin-header-actions {
+    width: 100%;
+  }
+
+  .admin-header-actions button {
+    flex: 1;
+  }
+
+  .admin-stats-grid {
+    grid-template-columns: 1fr;
+  }
+}

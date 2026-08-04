@@ -107,6 +107,19 @@ function authenticateToken(req, res, next) {
   }
 }
 
+
+/* Protect routes that require an administrator */
+function requireAdmin(req, res, next) {
+  if (!req.user || req.user.role !== "admin") {
+    return res.status(403).json({
+      success: false,
+      message: "Administrator access is required",
+    });
+  }
+
+  next();
+}
+
 /* ======================================================
    TEST ROUTES
 ====================================================== */
@@ -1110,6 +1123,79 @@ app.post("/api/orders", async (req, res) => {
     }
   }
 });
+
+
+/* ======================================================
+   ADMIN DASHBOARD
+====================================================== */
+
+/* Get statistics for the protected admin dashboard */
+app.get(
+  "/api/admin/stats",
+  authenticateToken,
+  requireAdmin,
+  async (req, res) => {
+    try {
+      const [customers] = await db.query(`
+        SELECT COUNT(*) AS total
+        FROM users
+        WHERE role = 'customer'
+      `);
+
+      const [products] = await db.query(`
+        SELECT COUNT(*) AS total
+        FROM products
+      `);
+
+      const [availableProducts] = await db.query(`
+        SELECT COUNT(*) AS total
+        FROM products
+        WHERE status = 'available'
+      `);
+
+      const [soldProducts] = await db.query(`
+        SELECT COUNT(*) AS total
+        FROM products
+        WHERE status = 'sold_out'
+      `);
+
+      const [orders] = await db.query(`
+        SELECT COUNT(*) AS total
+        FROM orders
+      `);
+
+      const [newOrders] = await db.query(`
+        SELECT COUNT(*) AS total
+        FROM orders
+        WHERE order_status = 'new'
+      `);
+
+      res.json({
+        success: true,
+        stats: {
+          total_customers: Number(customers[0].total),
+          total_products: Number(products[0].total),
+          available_products: Number(
+            availableProducts[0].total
+          ),
+          sold_products: Number(
+            soldProducts[0].total
+          ),
+          total_orders: Number(orders[0].total),
+          new_orders: Number(newOrders[0].total),
+        },
+      });
+    } catch (error) {
+      console.error("Admin dashboard error:", error);
+
+      res.status(500).json({
+        success: false,
+        message:
+          "Could not load admin dashboard information",
+      });
+    }
+  }
+);
 
 /* ======================================================
    UNKNOWN ROUTE
