@@ -70,3 +70,19 @@ reallebse/
 │   └── styles/
 ├── package.json
 └── README.md
+## UI Screenshots
+
+### Home Page
+![Home Page](screenshots/home.png)
+
+### Catalog Page
+![Catalog Page](screenshots/catalog.png)
+
+### Product Details
+![Product Details](screenshots/product.png)
+
+### Shopping Cart
+![Shopping Cart](screenshots/cart.png)
+
+### Admin Dashboard
+![Admin Dashboard](screenshots/admin.png)
