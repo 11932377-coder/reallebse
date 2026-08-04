@@ -10,6 +10,7 @@ import About from "./pages/About";
 import Faq from "./pages/Faq";
 import Returnpolicy from "./pages/Returnpolicy";
 import ProductDetails from "./pages/ProductDetails";
+import Profile from "./pages/Profile";
 
 function App() {
   return (
@@ -23,11 +24,19 @@ function App() {
             <Route path="/catalog" element={<Catalog />} />
             <Route path="/about" element={<About />} />
             <Route path="/faq" element={<Faq />} />
+
             <Route
               path="/return-policy"
               element={<Returnpolicy />}
             />
-            <Route path="/product/:id" element={<ProductDetails />} />
+
+            <Route
+              path="/product/:id"
+              element={<ProductDetails />}
+            />
+
+            {/* Logged-in customer profile */}
+            <Route path="/profile" element={<Profile />} />
           </Routes>
         </main>
 
