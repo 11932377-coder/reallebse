@@ -1,0 +1,325 @@
+.home-page {
+  min-height: 100vh;
+  background-color: #ffffff;
+  color: #222222;
+}
+
+/* ========================================
+   INTRODUCTION
+======================================== */
+
+.home-intro {
+  padding: 110px 7% 100px;
+  background-color: #f8f4f5;
+  text-align: center;
+}
+
+.home-small-title,
+.home-section-heading > p,
+.home-section-heading > div > p,
+.home-product-type {
+  margin: 0 0 12px;
+  color: #b77488;
+  font-size: 11px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+.home-intro h1 {
+  max-width: 760px;
+  margin: 0 auto 22px;
+  font-size: clamp(38px, 6vw, 70px);
+  font-weight: 400;
+  line-height: 1.08;
+}
+
+.home-intro-text {
+  max-width: 610px;
+  margin: 0 auto 34px;
+  color: #666666;
+  font-size: 15px;
+  line-height: 1.8;
+}
+
+.home-main-button {
+  display: inline-block;
+  padding: 15px 28px;
+  border: 1px solid #111111;
+  background-color: #111111;
+  color: #ffffff;
+  font-size: 12px;
+  letter-spacing: 1px;
+  text-decoration: none;
+  text-transform: uppercase;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.home-main-button:hover {
+  background-color: transparent;
+  color: #111111;
+}
+
+/* ========================================
+   COMMON SECTIONS
+======================================== */
+
+.home-section {
+  padding: 80px 7%;
+}
+
+.home-section-heading {
+  margin-bottom: 35px;
+}
+
+.home-section-heading h2 {
+  margin: 0;
+  font-size: 34px;
+  font-weight: 400;
+}
+
+.home-arrivals-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 25px;
+}
+
+.home-text-link {
+  padding-bottom: 4px;
+  border-bottom: 1px solid #222222;
+  color: #222222;
+  font-size: 12px;
+  text-decoration: none;
+}
+
+/* ========================================
+   PRODUCT TYPE BUTTONS
+======================================== */
+
+.home-types-section {
+  border-bottom: 1px solid #eeeeee;
+}
+
+.home-type-buttons {
+  display: grid;
+  grid-template-columns:
+    repeat(4, minmax(0, 1fr));
+  gap: 15px;
+}
+
+.home-type-buttons button {
+  min-height: 90px;
+  padding: 20px;
+  border: 1px solid #dddddd;
+  background-color: #ffffff;
+  color: #222222;
+  font-family: inherit;
+  font-size: 15px;
+  cursor: pointer;
+  transition:
+    border-color 0.2s ease,
+    background-color 0.2s ease;
+}
+
+.home-type-buttons button:hover {
+  border-color: #b77488;
+  background-color: #faf5f6;
+}
+
+/* ========================================
+   NEW ARRIVALS
+======================================== */
+
+.home-arrivals-section {
+  background-color: #fafafa;
+}
+
+.home-products-grid {
+  display: grid;
+  grid-template-columns:
+    repeat(4, minmax(0, 1fr));
+  gap: 22px;
+}
+
+.home-product-card {
+  display: block;
+  color: #222222;
+  text-decoration: none;
+}
+
+.home-product-image-wrapper {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  background-color: #eeeeee;
+}
+
+.home-product-image-wrapper img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  transition: transform 0.3s ease;
+}
+
+.home-product-card:hover
+  .home-product-image-wrapper
+  img {
+  transform: scale(1.025);
+}
+
+.home-image-fallback {
+  position: absolute;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  color: #999999;
+  font-size: 12px;
+}
+
+.home-sold-label {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  padding: 7px 10px;
+  background-color: rgba(255, 255, 255, 0.92);
+  color: #8d3f3f;
+  font-size: 10px;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+}
+
+.home-product-info {
+  padding-top: 17px;
+}
+
+.home-product-type {
+  margin-bottom: 8px;
+  font-size: 9px;
+}
+
+.home-product-info h3 {
+  margin: 0 0 8px;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.home-product-condition {
+  margin: 0 0 10px;
+  color: #777777;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.home-product-info strong {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.home-status-message {
+  padding: 45px 20px;
+  background-color: #ffffff;
+  color: #777777;
+  font-size: 13px;
+  text-align: center;
+}
+
+.home-status-message.error {
+  color: #a12828;
+}
+
+/* ========================================
+   INFORMATION BUTTONS
+======================================== */
+
+.home-info-section {
+  text-align: center;
+}
+
+.home-info-buttons {
+  max-width: 850px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns:
+    repeat(3, minmax(0, 1fr));
+  gap: 15px;
+}
+
+.home-info-buttons a {
+  padding: 22px 15px;
+  border: 1px solid #dddddd;
+  color: #222222;
+  font-size: 13px;
+  text-decoration: none;
+  transition:
+    border-color 0.2s ease,
+    background-color 0.2s ease;
+}
+
+.home-info-buttons a:hover {
+  border-color: #b77488;
+  background-color: #faf5f6;
+}
+
+/* ========================================
+   TABLET
+======================================== */
+
+@media screen and (max-width: 950px) {
+  .home-products-grid,
+  .home-type-buttons {
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* ========================================
+   MOBILE
+======================================== */
+
+@media screen and (max-width: 600px) {
+  .home-intro {
+    padding: 80px 22px 70px;
+  }
+
+  .home-section {
+    padding: 60px 20px;
+  }
+
+  .home-section-heading h2 {
+    font-size: 29px;
+  }
+
+  .home-arrivals-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .home-products-grid {
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
+    gap: 24px 13px;
+  }
+
+  .home-product-info h3 {
+    font-size: 13px;
+  }
+
+  .home-product-condition {
+    font-size: 11px;
+  }
+
+  .home-type-buttons,
+  .home-info-buttons {
+    grid-template-columns: 1fr;
+  }
+
+  .home-type-buttons button {
+    min-height: 70px;
+  }
+}

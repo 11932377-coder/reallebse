@@ -125,6 +125,7 @@ function requireAdmin(req, res, next) {
 function validateAdminProductInput(body) {
   const {
     name,
+    type,
     price,
     condition_text,
     details,
@@ -135,6 +136,7 @@ function validateAdminProductInput(body) {
 
   if (
     typeof name !== "string" ||
+    typeof type !== "string" ||
     typeof condition_text !== "string" ||
     typeof details !== "string" ||
     typeof main_image !== "string" ||
@@ -144,13 +146,37 @@ function validateAdminProductInput(body) {
   }
 
   const cleanName = name.trim();
+  const cleanType = type.trim();
   const cleanCondition = condition_text.trim();
   const cleanDetails = details.trim();
   const cleanMainImage = main_image.trim();
   const numericPrice = Number(price);
 
-  if (!cleanName || !cleanCondition || !cleanDetails || !cleanMainImage) {
-    return { error: "Please complete all product fields" };
+  if (
+    !cleanName ||
+    !cleanType ||
+    !cleanCondition ||
+    !cleanDetails ||
+    !cleanMainImage
+  ) {
+    return {
+      error: "Please complete all product fields",
+    };
+  }
+
+  // Product types allowed by the admin dropdown.
+  const allowedTypes = [
+    "Handbags",
+    "Shoes",
+    "Accessories",
+    "Clothing",
+    "Other",
+  ];
+
+  if (!allowedTypes.includes(cleanType)) {
+    return {
+      error: "Please select a valid product type",
+    };
   }
 
   if (!Number.isFinite(numericPrice) || numericPrice <= 0) {
@@ -171,6 +197,7 @@ function validateAdminProductInput(body) {
   return {
     product: {
       name: cleanName,
+      type: cleanType,
       price: numericPrice,
       condition_text: cleanCondition,
       details: cleanDetails,
@@ -226,6 +253,7 @@ app.get("/api/products", async (req, res) => {
       SELECT
         product_id,
         name,
+        type,
         price,
         condition_text,
         details,
@@ -270,6 +298,7 @@ app.get("/api/products/:id", async (req, res) => {
         SELECT
           product_id,
           name,
+          type,
           price,
           condition_text,
           details,
@@ -1276,6 +1305,7 @@ app.get(
         SELECT
           product_id,
           name,
+          type,
           price,
           condition_text,
           details,
@@ -1336,16 +1366,18 @@ app.post(
         `
           INSERT INTO products (
             name,
+            type,
             price,
             condition_text,
             details,
             main_image,
             status
           )
-          VALUES (?, ?, ?, ?, ?, ?)
+          VALUES (?, ?, ?, ?, ?, ?, ?)
         `,
         [
           product.name,
+          product.type,
           product.price,
           product.condition_text,
           product.details,
@@ -1420,6 +1452,7 @@ app.put(
           UPDATE products
           SET
             name = ?,
+            type = ?,
             price = ?,
             condition_text = ?,
             details = ?,
@@ -1429,6 +1462,7 @@ app.put(
         `,
         [
           product.name,
+          product.type,
           product.price,
           product.condition_text,
           product.details,

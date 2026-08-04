@@ -13,6 +13,10 @@
   letter-spacing: 0.5px;
 }
 
+/* ========================================
+   MAIN NAVBAR
+======================================== */
+
 .navbar-main {
   min-height: 60px;
   padding: 5px 5%;
@@ -26,8 +30,6 @@
   align-items: center;
 }
 
-/* Profile icon and cart icon */
-
 .navbar-side-right {
   display: flex;
   align-items: center;
@@ -35,7 +37,9 @@
   gap: 7px;
 }
 
-/* Logo */
+/* ========================================
+   LOGO
+======================================== */
 
 .navbar-logo {
   display: flex;
@@ -50,7 +54,9 @@
   object-fit: contain;
 }
 
-/* Mobile menu button */
+/* ========================================
+   MOBILE MENU BUTTON
+======================================== */
 
 .menu-button {
   display: none;
@@ -62,7 +68,9 @@
   cursor: pointer;
 }
 
-/* Cart button */
+/* ========================================
+   CART BUTTON
+======================================== */
 
 .navbar-cart-button {
   position: relative;
@@ -90,8 +98,6 @@
   stroke-linejoin: round;
 }
 
-/* Number above the cart icon */
-
 .navbar-cart-count {
   position: absolute;
   top: -2px;
@@ -110,16 +116,27 @@
   box-sizing: border-box;
 }
 
-/* Navigation links */
+/* ========================================
+   NAVIGATION AREA
+======================================== */
 
 .navbar-links {
-  min-height: 42px;
+  min-height: 48px;
   padding: 0 5%;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  border-top: 1px solid #eeeeee;
+}
+
+/* Keep the navigation links centered */
+
+.navbar-navigation-items {
+  grid-column: 2;
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 35px;
-  border-top: 1px solid #eeeeee;
 }
 
 .navbar-links a {
@@ -153,7 +170,63 @@
   transform: scaleX(1);
 }
 
-/* Tablet */
+/* ========================================
+   SEARCH BAR
+======================================== */
+
+.navbar-search-form {
+  grid-column: 3;
+  justify-self: end;
+  display: flex;
+  align-items: center;
+  width: 210px;
+  border-bottom: 1px solid #cccccc;
+}
+
+.navbar-search-form:focus-within {
+  border-bottom-color: #d88fa3;
+}
+
+.navbar-search-form input {
+  width: 100%;
+  padding: 8px 4px;
+  border: none;
+  outline: none;
+  background-color: transparent;
+  color: #222222;
+  font-family: inherit;
+  font-size: 11px;
+}
+
+.navbar-search-form input::placeholder {
+  color: #999999;
+}
+
+/* Remove the browser search clear decoration */
+
+.navbar-search-form input::-webkit-search-cancel-button {
+  cursor: pointer;
+}
+
+.navbar-search-form button {
+  padding: 7px 4px;
+  border: none;
+  background-color: transparent;
+  color: #222222;
+  font-family: inherit;
+  font-size: 9px;
+  letter-spacing: 0.7px;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.navbar-search-form button:hover {
+  color: #d88fa3;
+}
+
+/* ========================================
+   TABLET AND MOBILE
+======================================== */
 
 @media screen and (max-width: 768px) {
   .announcement-bar {
@@ -176,14 +249,22 @@
 
   .navbar-links {
     display: none;
-    padding: 10px 18px;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 0;
+    padding: 10px 18px 18px;
+    grid-template-columns: 1fr;
+    align-items: stretch;
   }
 
   .navbar-links.menu-open {
     display: flex;
+    flex-direction: column;
+  }
+
+  .navbar-navigation-items {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0;
   }
 
   .navbar-links a {
@@ -193,12 +274,29 @@
     border-bottom: 1px solid #eeeeee;
   }
 
-  .navbar-links a:last-child {
-    border-bottom: none;
-  }
-
   .navbar-links a::after {
     display: none;
+  }
+
+  .navbar-search-form {
+    width: 100%;
+    margin-top: 13px;
+    border: 1px solid #dddddd;
+  }
+
+  .navbar-search-form input {
+    padding: 11px 12px;
+  }
+
+  .navbar-search-form button {
+    padding: 11px 12px;
+    background-color: #111111;
+    color: #ffffff;
+  }
+
+  .navbar-search-form button:hover {
+    background-color: #d88fa3;
+    color: #ffffff;
   }
 
   .navbar-side-right {
@@ -211,7 +309,9 @@
   }
 }
 
-/* Small phones */
+/* ========================================
+   SMALL PHONES
+======================================== */
 
 @media screen and (max-width: 480px) {
   .navbar-logo img {
