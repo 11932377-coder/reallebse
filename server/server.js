@@ -1683,6 +1683,134 @@ app.put(
   }
 );
 
+
+/* ======================================================
+   ADMIN CUSTOMER MANAGEMENT
+====================================================== */
+
+/*
+  Get all registered customers with:
+  - account information
+  - total number of orders
+  - total amount spent
+  - complete order history
+*/
+app.get(
+  "/api/admin/customers",
+  authenticateToken,
+  requireAdmin,
+  async (req, res) => {
+    try {
+      /*
+        Load registered customer accounts only.
+        Admin accounts are not included.
+      */
+      const [customers] = await db.query(`
+        SELECT
+          user_id,
+          full_name,
+          email,
+          phone_number,
+          address,
+          created_at
+        FROM users
+        WHERE role = 'customer'
+        ORDER BY created_at DESC
+      `);
+
+      /*
+        Load orders connected to registered users.
+        Guest orders have user_id = NULL, so they are not
+        shown on the registered customers page.
+      */
+      const [orders] = await db.query(`
+        SELECT
+          order_id,
+          order_number,
+          user_id,
+          subtotal,
+          shipping_cost,
+          total_amount,
+          order_status,
+          created_at
+        FROM orders
+        WHERE user_id IS NOT NULL
+        ORDER BY created_at DESC
+      `);
+
+      /*
+        Load the saved products from every order.
+        These copied values remain available even when a
+        product is later edited or removed from inventory.
+      */
+      const [orderItems] = await db.query(`
+        SELECT
+          order_item_id,
+          order_id,
+          product_id,
+          product_name,
+          product_price,
+          product_image,
+          condition_text
+        FROM order_items
+        ORDER BY order_item_id
+      `);
+
+      /*
+        Attach each order's products to the correct order.
+      */
+      const ordersWithItems = orders.map((order) => ({
+        ...order,
+
+        items: orderItems.filter(
+          (item) => item.order_id === order.order_id
+        ),
+      }));
+
+      /*
+        Attach each customer's orders and calculate
+        customer statistics.
+      */
+      const customersWithHistory = customers.map(
+        (customer) => {
+          const customerOrders = ordersWithItems.filter(
+            (order) =>
+              order.user_id === customer.user_id
+          );
+
+          const totalSpent = customerOrders.reduce(
+            (total, order) =>
+              total + Number(order.total_amount),
+            0
+          );
+
+          return {
+            ...customer,
+            total_orders: customerOrders.length,
+            total_spent: totalSpent,
+            orders: customerOrders,
+          };
+        }
+      );
+
+      res.json({
+        success: true,
+        customers: customersWithHistory,
+      });
+    } catch (error) {
+      console.error(
+        "Admin customer loading error:",
+        error
+      );
+
+      res.status(500).json({
+        success: false,
+        message: "Could not load customers",
+      });
+    }
+  }
+);
+
 /* ======================================================
    UNKNOWN ROUTE
 ====================================================== */

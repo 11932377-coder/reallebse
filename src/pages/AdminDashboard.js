@@ -72,9 +72,7 @@ function AdminDashboard() {
   }
 
   function openCustomers() {
-    alert(
-      "Customers management will be added later."
-    );
+    navigate("/admin/customers");
   }
 
   if (loading) {
